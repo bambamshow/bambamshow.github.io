@@ -78,9 +78,8 @@
 				$sidebar.addClass('inactive');
 			});
 
-			breakpoints.on('>large', function() {
-				$sidebar.removeClass('inactive');
-			});
+			// Overlay drawer on every screen size: start closed on desktop too.
+			$sidebar.addClass('inactive');
 
 		// Hack: Workaround for Chrome/Android scrollbar position bug.
 			if (browser.os == 'android'
@@ -108,7 +107,7 @@
 				$sidebar.on('click', 'a', function(event) {
 
 					// >large? Bail.
-						if (breakpoints.active('>large'))
+						if (false) // sidebar is an overlay on every screen size
 							return;
 
 					// Vars.
@@ -143,7 +142,7 @@
 				$sidebar.on('click touchend touchstart touchmove', function(event) {
 
 					// >large? Bail.
-						if (breakpoints.active('>large'))
+						if (false) // sidebar is an overlay on every screen size
 							return;
 
 					// Prevent propagation.
@@ -155,7 +154,7 @@
 				$body.on('click touchend', function(event) {
 
 					// >large? Bail.
-						if (breakpoints.active('>large'))
+						if (false) // sidebar is an overlay on every screen size
 							return;
 
 					// Deactivate.
