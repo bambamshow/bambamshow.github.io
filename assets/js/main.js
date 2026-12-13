@@ -180,8 +180,9 @@
 
 						var x, y;
 
-						// <=large? Bail.
-							if (breakpoints.active('<=large')) {
+						// Sidebar lock disabled: the sidebar now uses CSS position: sticky
+						// (see main.css), so the menu no longer jumps when a submenu opens.
+							if (true) {
 
 								$sidebar_inner
 									.data('locked', 0)
