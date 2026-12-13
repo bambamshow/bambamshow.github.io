@@ -2621,17 +2621,6 @@ button,
 	filter: grayscale(60%);
 }
 
-/* Sidebar: stay in view and scroll on its own instead of jumping */
-@media screen and (min-width: 1281px) {
-	#sidebar > .inner {
-		position: sticky !important;
-		top: 0 !important;
-		max-height: 100vh;
-		overflow-y: auto;
-		scrollbar-width: thin;
-	}
-}
-
 /* Submenu: open smoothly instead of popping */
 #menu > ul > li > ul {
 	display: block;
@@ -2664,38 +2653,30 @@ button,
 	margin-top: auto;
 	padding-top: 2em;
 }
-@media screen and (min-width: 1281px) {
-	#sidebar > .inner {
-		min-height: 100vh;
-	}
-}
 
-/* Home hero: muted M/V playing behind the top header */
-#main > .inner { --pad: 6em; }
-@media screen and (max-width: 1680px) { #main > .inner { --pad: 2em; } }
-@media screen and (max-width: 1280px) { #main > .inner { --pad: 4em; } }
-@media screen and (max-width: 736px) { #main > .inner { --pad: 2em; } }
+/* Home background: muted M/V fixed behind the page, fading into the page colour */
 #headerall {
 	display: flex;
 	flex-direction: column;
 	justify-content: flex-end;
 	min-height: 65vh;
 	box-sizing: border-box;
+	border-bottom: 0;
 }
-#headerall > *:not(.hero-bg) {
+#main > .inner {
 	position: relative;
 	z-index: 1;
 }
 .hero-bg {
-	position: absolute;
+	position: fixed;
 	top: 0;
-	bottom: 0;
-	left: calc(-1 * var(--pad));
-	right: calc(-1 * var(--pad));
+	left: 0;
+	width: 100%;
+	height: 100vh;
 	overflow: hidden;
 	z-index: 0;
 	pointer-events: none;
-	background: #000 url("../../images/wondering.jpg") center / cover no-repeat;
+	background: #585858 url("../../images/wondering.jpg") center / cover no-repeat;
 	container-type: size;
 }
 .hero-bg iframe {
@@ -2714,5 +2695,63 @@ button,
 	content: "";
 	position: absolute;
 	inset: 0;
-	background: linear-gradient(to bottom, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.6) 100%);
+	background: linear-gradient(to bottom,
+		rgba(88, 88, 88, 0.1) 0%,
+		rgba(88, 88, 88, 0.25) 35%,
+		rgba(88, 88, 88, 0.85) 62%,
+		#585858 75%);
+}
+
+/* Sidebar: overlay drawer floating over the page on every screen size */
+#sidebar {
+	position: fixed;
+	top: 0;
+	left: 0;
+	height: 100%;
+	z-index: 10000;
+	box-shadow: 0 0 5em 0 rgba(0, 0, 0, 0.35);
+}
+#sidebar.inactive { box-shadow: none; }
+#sidebar > .inner {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 100%;
+	overflow-x: hidden;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	overscroll-behavior: contain;
+}
+/* Menu button: round, readable over the video on every screen size */
+#sidebar .toggle {
+	width: 5em;
+	height: 5em;
+	line-height: 5em;
+	text-indent: -15em;
+}
+#sidebar .toggle:before {
+	color: #ffffff;
+	font-size: 1.25rem;
+	margin: 0;
+	z-index: 1;
+}
+#sidebar .toggle:after {
+	content: "";
+	position: absolute;
+	left: 0.75em;
+	top: 0.75em;
+	width: 3.5em;
+	height: 3.5em;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.35);
+}
+@media (hover: hover) { #sidebar .toggle:hover:after { background: rgba(242, 132, 158, 0.85); } }
+
+/* Dim the page behind the open menu; tap the dimmed area to close */
+#sidebar:not(.inactive) { box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45); }
+/* Phones: menu takes most of the width so the page still peeks out */
+@media screen and (max-width: 736px) {
+	#sidebar, #sidebar > .inner { width: 82vw; }
+	#sidebar.inactive { margin-left: -82vw; }
+	#sidebar .toggle { left: 82vw; }
 }
