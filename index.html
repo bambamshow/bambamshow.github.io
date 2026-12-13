@@ -18,11 +18,11 @@
 
 				<!-- Main -->
 					<div id="main">
+						<div class="hero-bg" aria-hidden="true"><div id="hero-player"></div></div>
 						<div class="inner">
 
 							<!-- Header -->
 								<header id="headerall">
-									<div class="hero-bg" aria-hidden="true"><div id="hero-player"></div></div>
 
 
 
@@ -2180,7 +2180,8 @@
 				var VIDEO = 'OgEDbTDUXWU'; // BamBam 'WONDERING' M/V
 				var START = 30, END = 60;   // seconds of the M/V to loop
 				var bg = document.querySelector('.hero-bg');
-				if (!bg || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+				if (!bg) return;
+				var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 				var player;
 				window.onYouTubeIframeAPIReady = function () {
 					player = new YT.Player('hero-player', {
@@ -2198,13 +2199,27 @@
 					setInterval(function () {
 						if (player && player.getCurrentTime && player.getCurrentTime() >= END - 0.3) player.seekTo(START, true);
 					}, 250);
-					if ('IntersectionObserver' in window) {
-						new IntersectionObserver(function (entries) {
-							if (!player || !player.playVideo) return;
-							if (entries[0].isIntersecting) player.playVideo(); else player.pauseVideo();
-						}).observe(bg);
-					}
 				};
+				// Sit behind the main column only, and fade out while scrolling down.
+				var main = document.getElementById('main'), paused = false;
+				function place() {
+					var r = main.getBoundingClientRect();
+					bg.style.left = Math.max(r.left, 0) + 'px';
+					bg.style.width = main.clientWidth + 'px';
+				}
+				function fade() {
+					var o = Math.max(0, 1 - window.scrollY / (window.innerHeight * 0.8));
+					bg.style.opacity = o;
+					if (player && player.pauseVideo) {
+						if (o === 0 && !paused) { player.pauseVideo(); paused = true; }
+						else if (o > 0 && paused) { player.playVideo(); paused = false; }
+					}
+				}
+				window.addEventListener('scroll', fade, { passive: true });
+				window.addEventListener('resize', function () { place(); fade(); });
+				setInterval(place, 1000); // follows the sidebar opening/closing
+				place(); fade();
+				if (still) return; // reduced motion: keep the still picture
 				var tag = document.createElement('script');
 				tag.src = 'https://www.youtube.com/iframe_api';
 				document.body.appendChild(tag);
